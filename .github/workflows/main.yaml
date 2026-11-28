@@ -1,34 +1,31 @@
 name: node.js CI
 on: [push]
 
-jobs: #<-- start the jobs encapsulation
-  build: #<--start the build job encapsulation
+jobs:
+  build:
     runs-on: ubuntu-latest
-    steps: # <-- start of steps encapsulation with 'build' job
+    steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
       - name: Setup node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 14
-      - name: Run install
-        run: npm install
+          node-version: 14 # Note: Node 14 is EOL; consider upgrading to 18 or 20
+
       - name: Install dependencies
         run: npm ci
-      - name: build
+
+      - name: Build
         run: npm run build
+
       - name: Deploy the application
         run: npm run deploy
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
       - name: Archive npm fail logs
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: npm-logs
           path: ~/.npm/_logs
-        
-    #<-- end of steps encapsulation within 'build' job
-  #<--end of 'build' job encapulation
-#end of job encpsulation
-
-
